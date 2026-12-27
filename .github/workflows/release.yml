@@ -1,0 +1,39 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis, exe: .exe }
+          - { os: macos-latest, target: aarch64-apple-darwin, bundles: "app,dmg", exe: "" }
+          - { os: macos-latest, target: x86_64-apple-darwin, bundles: "app,dmg", exe: "" }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup toolchain install stable --profile minimal && rustup target add ${{ matrix.target }}
+      - run: cargo build --release --target ${{ matrix.target }} -p overlay-cli
+      - run: |
+          mkdir -p apps/desktop/src-tauri/binaries
+          cp target/${{ matrix.target }}/release/overlaykit${{ matrix.exe }} apps/desktop/src-tauri/binaries/overlaykit-${{ matrix.target }}${{ matrix.exe }}
+      - run: npm ci && npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.bundle.conf.json
+        working-directory: apps/desktop
+      - name: Attach to draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" 2>/dev/null || true
+          find target/${{ matrix.target }}/release/bundle -name '*.dmg' -o -name '*-setup.exe' | while read -r file; do gh release upload "$GITHUB_REF_NAME" "$file" --clobber; done

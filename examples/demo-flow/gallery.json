@@ -1,0 +1,346 @@
+{
+ "session_id": "gallery",
+ "duration_ms": 20000,
+ "annotations": [
+  {
+   "type": "circle",
+   "position": {
+    "x": 120,
+    "y": 120
+   },
+   "radius": 45
+  },
+  {
+   "type": "ellipse",
+   "position": {
+    "x": 270,
+    "y": 120
+   },
+   "radius_x": 70,
+   "radius_y": 40,
+   "style": {
+    "stroke_color": "#22c55e",
+    "dash": [
+     10,
+     8
+    ]
+   }
+  },
+  {
+   "type": "rectangle",
+   "bounds": {
+    "x": 370,
+    "y": 80,
+    "width": 130,
+    "height": 80
+   },
+   "style": {
+    "fill_color": "#3b82f655",
+    "stroke_color": "#3b82f6"
+   }
+  },
+  {
+   "type": "rounded_rectangle",
+   "bounds": {
+    "x": 530,
+    "y": 80,
+    "width": 130,
+    "height": 80
+   },
+   "style": {
+    "stroke_color": "orange",
+    "shadow": true
+   }
+  },
+  {
+   "type": "line",
+   "from": {
+    "x": 700,
+    "y": 80
+   },
+   "to": {
+    "x": 820,
+    "y": 160
+   }
+  },
+  {
+   "type": "arrow",
+   "from": {
+    "x": 850,
+    "y": 160
+   },
+   "to": {
+    "x": 980,
+    "y": 80
+   },
+   "style": {
+    "stroke_color": "yellow",
+    "stroke_width": 5
+   }
+  },
+  {
+   "type": "polyline",
+   "points": [
+    {
+     "x": 80,
+     "y": 230
+    },
+    {
+     "x": 130,
+     "y": 300
+    },
+    {
+     "x": 180,
+     "y": 230
+    },
+    {
+     "x": 230,
+     "y": 300
+    }
+   ]
+  },
+  {
+   "type": "polygon",
+   "points": [
+    {
+     "x": 320,
+     "y": 220
+    },
+    {
+     "x": 380,
+     "y": 300
+    },
+    {
+     "x": 260,
+     "y": 300
+    }
+   ],
+   "style": {
+    "fill_color": "#a855f755",
+    "stroke_color": "#a855f7"
+   }
+  },
+  {
+   "type": "path",
+   "points": [
+    {
+     "x": 420,
+     "y": 300
+    },
+    {
+     "x": 450,
+     "y": 220
+    },
+    {
+     "x": 490,
+     "y": 310
+    },
+    {
+     "x": 530,
+     "y": 220
+    },
+    {
+     "x": 570,
+     "y": 300
+    }
+   ],
+   "style": {
+    "stroke_color": "#ec4899",
+    "stroke_width": 5
+   }
+  },
+  {
+   "type": "text",
+   "position": {
+    "x": 620,
+    "y": 240
+   },
+   "text": "Text label\nsecond line"
+  },
+  {
+   "type": "badge",
+   "position": {
+    "x": 780,
+    "y": 250
+   },
+   "text": "Passed",
+   "status": "success"
+  },
+  {
+   "type": "badge",
+   "position": {
+    "x": 890,
+    "y": 250
+   },
+   "text": "Beta"
+  },
+  {
+   "type": "tooltip",
+   "target": {
+    "x": 80,
+    "y": 380,
+    "width": 120,
+    "height": 30
+   },
+   "text": "Tooltip"
+  },
+  {
+   "type": "rectangle",
+   "bounds": {
+    "x": 80,
+    "y": 380,
+    "width": 120,
+    "height": 30
+   }
+  },
+  {
+   "type": "callout",
+   "target": {
+    "x": 300,
+    "y": 380,
+    "width": 150,
+    "height": 40
+   },
+   "text": "Callout with automatic placement and wrapping text that is a little longer"
+  },
+  {
+   "type": "rectangle",
+   "bounds": {
+    "x": 300,
+    "y": 380,
+    "width": 150,
+    "height": 40
+   },
+   "style": {
+    "stroke_color": "#3b82f6"
+   }
+  },
+  {
+   "type": "highlight",
+   "bounds": {
+    "x": 700,
+    "y": 380,
+    "width": 140,
+    "height": 40
+   }
+  },
+  {
+   "type": "highlight",
+   "shape": "ellipse",
+   "bounds": {
+    "x": 860,
+    "y": 370,
+    "width": 140,
+    "height": 60
+   },
+   "style": {
+    "stroke_color": "#22c55e"
+   }
+  },
+  {
+   "type": "pulsing_border",
+   "bounds": {
+    "x": 700,
+    "y": 470,
+    "width": 140,
+    "height": 50
+   }
+  },
+  {
+   "type": "ripple",
+   "position": {
+    "x": 930,
+    "y": 495
+   }
+  },
+  {
+   "type": "pointer",
+   "position": {
+    "x": 1060,
+    "y": 120
+   },
+   "text": "Pointer"
+  },
+  {
+   "type": "marker",
+   "position": {
+    "x": 1080,
+    "y": 240
+   },
+   "status": "success",
+   "text": "success"
+  },
+  {
+   "type": "toast",
+   "text": "Toast: success",
+   "status": "success"
+  },
+  {
+   "type": "marker",
+   "position": {
+    "x": 1080,
+    "y": 290
+   },
+   "status": "warning",
+   "text": "warning"
+  },
+  {
+   "type": "toast",
+   "text": "Toast: warning",
+   "status": "warning"
+  },
+  {
+   "type": "marker",
+   "position": {
+    "x": 1080,
+    "y": 340
+   },
+   "status": "error",
+   "text": "error"
+  },
+  {
+   "type": "toast",
+   "text": "Toast: error",
+   "status": "error"
+  },
+  {
+   "type": "marker",
+   "position": {
+    "x": 1080,
+    "y": 390
+   },
+   "status": "info",
+   "text": "info"
+  },
+  {
+   "type": "toast",
+   "text": "Toast: info",
+   "status": "info"
+  },
+  {
+   "type": "marker",
+   "position": {
+    "x": 1080,
+    "y": 440
+   },
+   "status": "loading",
+   "text": "loading"
+  },
+  {
+   "type": "toast",
+   "text": "Toast: loading",
+   "status": "loading"
+  },
+  {
+   "type": "step",
+   "step": 3,
+   "total": 5,
+   "text": "Submit the form"
+  },
+  {
+   "type": "progress",
+   "percent": 65,
+   "text": "Uploading"
+  }
+ ]
+}

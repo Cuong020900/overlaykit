@@ -1,0 +1,5 @@
+{
+  "identifier": "settings",
+  "windows": ["settings"],
+  "permissions": ["allow-get-settings", "allow-save-settings", "allow-get-token", "allow-regenerate-token"]
+}

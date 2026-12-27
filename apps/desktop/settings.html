@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OverlayKit Settings</title>
+    <link rel="stylesheet" href="/src/settings/style.css" />
+  </head>
+  <body>
+    <form>
+      <fieldset>
+        <legend>General</legend>
+        <label>Start at login <input type="checkbox" name="start_at_login" /></label>
+        <label>Allow agents to clear every session <input type="checkbox" name="allow_external_clear_all" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Annotation defaults</legend>
+        <label>Stroke color <input type="color" name="stroke_color" /></label>
+        <label>Stroke width <input type="number" name="stroke_width" min="1" max="200" step="0.5" /></label>
+        <label>Font size <input type="number" name="font_size" min="6" max="200" /></label>
+        <label>Duration in ms, 0 keeps them <input type="number" name="duration_ms" min="0" max="86400000" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Animation and performance</legend>
+        <label>Animations
+          <select name="animations">
+            <option value="on">On</option>
+            <option value="reduced">Reduced</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <label>Maximum frame rate
+          <select name="max_fps">
+            <option value="60">60</option>
+            <option value="30">30</option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Local REST API</legend>
+        <label>Enabled on 127.0.0.1 <input type="checkbox" name="rest_enabled" /></label>
+        <label>Port <input type="number" name="rest_port" min="1024" max="65535" /></label>
+        <div class="row">
+          <button type="button" id="copy">Copy token</button>
+          <button type="button" id="regenerate">Regenerate token</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Global shortcuts</legend>
+        <label>Hide or show <input name="shortcut_toggle" /></label>
+        <label>Clear all <input name="shortcut_clear" /></label>
+        <label>Emergency pause <input name="shortcut_pause" /></label>
+      </fieldset>
+      <p id="message" role="status"></p>
+      <button type="submit">Save</button>
+    </form>
+    <script type="module" src="/src/settings/main.ts"></script>
+  </body>
+</html>

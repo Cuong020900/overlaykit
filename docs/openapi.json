@@ -1,0 +1,831 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OverlayKit local API",
+    "version": "0.1.0",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:37291"
+    }
+  ],
+  "security": [
+    {
+      "token": []
+    }
+  ],
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "summary": "Liveness, no token needed",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/openapi.json": {
+      "get": {
+        "summary": "This document",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/displays": {
+      "get": {
+        "summary": "List displays",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Topology"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/annotations": {
+      "get": {
+        "summary": "List annotations",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter"
+          },
+          {
+            "name": "display_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Filter"
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create an annotation",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "wait_render",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Wait up to 500 ms for the renderer"
+          },
+          {
+            "name": "topology_revision",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Fail with 409 when displays changed"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Annotation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/annotations/batch": {
+      "post": {
+        "summary": "Create many annotations atomically",
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "wait_render",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Wait up to 500 ms for the renderer"
+          },
+          {
+            "name": "topology_revision",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Fail with 409 when displays changed"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Batch"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/annotations/{id}": {
+      "patch": {
+        "summary": "Merge a partial annotation",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wait_render",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Wait up to 500 ms for the renderer"
+          },
+          {
+            "name": "topology_revision",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Fail with 409 when displays changed"
+          },
+          {
+            "name": "transition_ms",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Animate the change"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Patch"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove an annotation",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/clear": {
+      "post": {
+        "summary": "Clear the rest session, a session, a display or everything",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Clear"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sessions": {
+      "post": {
+        "summary": "Create a session",
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Session"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sessions/{id}": {
+      "delete": {
+        "summary": "End a session and remove its annotations",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Point": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      },
+      "Rect": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      },
+      "Style": {
+        "type": "object",
+        "properties": {
+          "stroke_color": {
+            "type": "string"
+          },
+          "fill_color": {
+            "type": "string"
+          },
+          "text_color": {
+            "type": "string"
+          },
+          "background_color": {
+            "type": "string"
+          },
+          "stroke_width": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          },
+          "font_size": {
+            "type": "number"
+          },
+          "font_weight": {
+            "type": "integer"
+          },
+          "border_radius": {
+            "type": "number"
+          },
+          "padding": {
+            "type": "number"
+          },
+          "shadow": {
+            "type": "boolean"
+          },
+          "dash": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "arrowhead": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "boolean"
+              },
+              "end": {
+                "type": "boolean"
+              },
+              "size": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      },
+      "Animation": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "fade_in",
+              "fade_out",
+              "pulse",
+              "bounce",
+              "scale_in",
+              "draw",
+              "ripple"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "default": 1000
+          },
+          "repeat": {
+            "type": "integer",
+            "default": 1,
+            "description": "0 repeats until expiry"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "Annotation": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "circle",
+              "ellipse",
+              "rectangle",
+              "rounded_rectangle",
+              "line",
+              "arrow",
+              "polyline",
+              "polygon",
+              "path",
+              "text",
+              "tooltip",
+              "callout",
+              "toast",
+              "badge",
+              "step",
+              "progress",
+              "highlight",
+              "spotlight",
+              "pulsing_border",
+              "ripple",
+              "pointer",
+              "marker"
+            ]
+          },
+          "display_id": {
+            "type": "string",
+            "default": "primary"
+          },
+          "coordinate_space": {
+            "type": "string",
+            "enum": [
+              "logical",
+              "physical",
+              "normalized",
+              "global"
+            ],
+            "default": "logical"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "bounds": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "radius": {
+            "type": "number"
+          },
+          "radius_x": {
+            "type": "number"
+          },
+          "radius_y": {
+            "type": "number"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          },
+          "from": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "to": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "top",
+              "bottom",
+              "left",
+              "right"
+            ]
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "rectangle",
+              "ellipse"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "warning",
+              "error",
+              "info",
+              "loading"
+            ]
+          },
+          "step": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "number"
+          },
+          "style": {
+            "$ref": "#/components/schemas/Style"
+          },
+          "animation": {
+            "$ref": "#/components/schemas/Animation"
+          },
+          "z_index": {
+            "type": "integer"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "description": "0 keeps it until the session ends"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "Patch": {
+        "type": "object",
+        "description": "Any Annotation fields except type and session_id. null removes a field."
+      },
+      "Batch": {
+        "type": "object",
+        "properties": {
+          "annotations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Annotation"
+            },
+            "maxItems": 100
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "annotations"
+        ]
+      },
+      "Clear": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "display_id": {
+            "type": "string"
+          },
+          "all": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          }
+        }
+      },
+      "Created": {
+        "type": "object",
+        "properties": {
+          "annotation_id": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "display_id": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "committed": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "overlay_visible": {
+            "type": "boolean"
+          },
+          "rendered": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Topology": {
+        "type": "object",
+        "properties": {
+          "topology_revision": {
+            "type": "integer"
+          },
+          "global_unit": {
+            "type": "string",
+            "enum": [
+              "physical_pixels",
+              "logical_points"
+            ]
+          },
+          "displays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "primary": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "$ref": "#/components/schemas/Point"
+                },
+                "logical_size": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number"
+                    },
+                    "height": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "physical_size": {
+                  "type": "object",
+                  "properties": {
+                    "width": {
+                      "type": "number"
+                    },
+                    "height": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "scale_factor": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "index": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
