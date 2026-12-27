@@ -27,7 +27,18 @@ Add `--json` for machine-readable output. `overlaykit --help` lists every comman
 
     claude mcp add overlaykit -- "C:\Users\YOU\AppData\Local\OverlayKit\overlaykit.exe" mcp --autostart
 
-Codex and other clients: [docs/mcp-integration.md](docs/mcp-integration.md).
+On macOS the program is `/Applications/OverlayKit.app/Contents/MacOS/overlaykit`. Codex and other clients: [docs/mcp-integration.md](docs/mcp-integration.md).
+
+### Claude Code skill
+
+The [skill](.claude/skills/overlaykit/SKILL.md) teaches Claude to find things in a screenshot, point at them and clean up. Install it for all projects:
+
+```bash
+mkdir -p ~/.claude/skills/overlaykit
+curl -fsSL https://raw.githubusercontent.com/Cuong020900/overlaykit/main/.claude/skills/overlaykit/SKILL.md -o ~/.claude/skills/overlaykit/SKILL.md
+```
+
+Then ask, for example, "show me on my screen where to change the Wi-Fi network".
 
 ## You stay in control
 
