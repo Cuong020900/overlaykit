@@ -22,8 +22,8 @@ Needs a person or other hardware, Windows:
 - [ ] Borderless fullscreen apps and virtual desktops
 - [ ] Installer, start at login, uninstall
 
-macOS: nothing has been run. The code passes a type-check for Apple Silicon only.
+macOS: the app has never been run. It only compiles.
 
-- [ ] CI builds for arm64 and x64
+- [x] CI builds for arm64 and x64
 - [ ] Everything above
 - [ ] Spaces and native fullscreen apps

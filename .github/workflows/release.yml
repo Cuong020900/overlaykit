@@ -7,7 +7,15 @@ permissions:
   contents: write
 
 jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "OverlayKit $GITHUB_REF_NAME" --notes "Unsigned builds. Windows x64 is tested. macOS builds compile but have never been run on a Mac."
+
   package:
+    needs: draft
     strategy:
       fail-fast: false
       matrix:
@@ -31,9 +39,8 @@ jobs:
           cp target/${{ matrix.target }}/release/overlaykit${{ matrix.exe }} apps/desktop/src-tauri/binaries/overlaykit-${{ matrix.target }}${{ matrix.exe }}
       - run: npm ci && npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.bundle.conf.json
         working-directory: apps/desktop
-      - name: Attach to draft release
+      - name: Attach to the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" 2>/dev/null || true
           find target/${{ matrix.target }}/release/bundle -name '*.dmg' -o -name '*-setup.exe' | while read -r file; do gh release upload "$GITHUB_REF_NAME" "$file" --clobber; done
