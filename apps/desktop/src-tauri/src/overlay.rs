@@ -128,6 +128,22 @@ pub fn refresh(app: &AppHandle) {
     app.state::<Controller>().topology(topology);
 }
 
+pub fn set_interactive(app: &AppHandle, interactive: bool) {
+    let windows = windows(app);
+    let cursor = app.cursor_position().ok();
+    let under = |w: &WebviewWindow| {
+        let (Some(c), Ok(p), Ok(s)) = (cursor, w.outer_position(), w.outer_size()) else {
+            return false;
+        };
+        let (x, y) = (c.x - p.x as f64, c.y - p.y as f64);
+        x >= 0.0 && y >= 0.0 && x < s.width as f64 && y < s.height as f64
+    };
+    let focused = windows.iter().position(under).unwrap_or(0);
+    for (i, window) in windows.iter().enumerate() {
+        platform::set_interactive(window, interactive, i == focused);
+    }
+}
+
 pub fn set_visible(app: &AppHandle, visible: bool) {
     for window in windows(app) {
         platform::set_visible(&window, visible);

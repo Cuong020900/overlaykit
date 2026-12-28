@@ -1,5 +1,5 @@
 use crate::controller::{Controller, Origin};
-use overlay_core::{PROTOCOL_VERSION, Response, validate};
+use overlay_core::{PROTOCOL_VERSION, Response, reject_user_session, validate};
 use overlay_ipc::{Incoming, Listener, receive, send};
 use std::sync::Arc;
 use std::time::Duration;
@@ -40,7 +40,7 @@ pub async fn run(app: AppHandle) {
                     Incoming::Closed => break,
                     Incoming::Rejected(r) => r,
                     Incoming::Request(r) => {
-                        let result = match validate::session_id(&r.client) {
+                        let result = match validate::session_id(&r.client).and_then(|_| reject_user_session(&r.client)) {
                             Ok(()) => {
                                 controller
                                     .execute(

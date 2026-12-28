@@ -6,7 +6,9 @@ pub use win::*;
 #[cfg(windows)]
 mod win {
     use crate::overlay;
+    use std::ffi::c_void;
     use std::sync::OnceLock;
+    use std::sync::atomic::{AtomicPtr, Ordering};
     use std::sync::mpsc::{Sender, channel};
     use std::time::Duration;
     use tauri::{AppHandle, WebviewWindow};
@@ -15,6 +17,7 @@ mod win {
     use windows::Win32::UI::WindowsAndMessaging::*;
     use windows::core::w;
 
+    static PREVIOUS: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
     static CHANGED: OnceLock<Sender<()>> = OnceLock::new();
     static TASKBAR_CREATED: OnceLock<u32> = OnceLock::new();
 
@@ -38,6 +41,39 @@ mod win {
             );
             if show {
                 let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            }
+        });
+    }
+
+    pub fn set_interactive(window: &WebviewWindow, interactive: bool, focus: bool) {
+        let window = window.clone();
+        let _ = window.clone().run_on_main_thread(move || unsafe {
+            let Ok(handle) = window.hwnd() else { return };
+            let hwnd = HWND(handle.0);
+            let passive = (WS_EX_NOACTIVATE | WS_EX_TRANSPARENT).0 as isize;
+            let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, if interactive { style & !passive } else { style | passive });
+            let _ = SetWindowPos(
+                hwnd,
+                Some(HWND_TOPMOST),
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+            );
+            if !focus {
+                return;
+            }
+            if interactive {
+                PREVIOUS.store(GetForegroundWindow().0, Ordering::Relaxed);
+                let _ = SetForegroundWindow(hwnd);
+                let _ = window.as_ref().set_focus();
+            } else {
+                let previous = HWND(PREVIOUS.swap(std::ptr::null_mut(), Ordering::Relaxed));
+                if !previous.is_invalid() {
+                    let _ = SetForegroundWindow(previous);
+                }
             }
         });
     }
@@ -119,7 +155,7 @@ mod mac {
     tauri_panel! {
         panel!(OverlayPanel {
             config: {
-                can_become_key_window: false,
+                can_become_key_window: true,
                 can_become_main_window: false,
                 is_floating_panel: true
             }
@@ -150,6 +186,23 @@ mod mac {
                     | NSWindowCollectionBehavior::IgnoresCycle,
             );
             panel.order_front_regardless();
+        });
+    }
+
+    pub fn set_interactive(window: &WebviewWindow, interactive: bool, focus: bool) {
+        let window = window.clone();
+        let _ = window.clone().run_on_main_thread(move || {
+            let Ok(panel) = window.app_handle().get_webview_panel(window.label()) else {
+                return;
+            };
+            panel.set_ignores_mouse_events(!interactive);
+            if interactive && focus {
+                panel.make_key_window();
+                let _ = window.as_ref().set_focus();
+            } else if !interactive {
+                panel.hide();
+                panel.order_front_regardless();
+            }
         });
     }
 

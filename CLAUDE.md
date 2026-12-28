@@ -36,7 +36,8 @@ The host is WSL2, so built `.exe` files run directly on the Windows desktop.
 - The desktop process owns the scene. CLI and MCP are IPC clients.
 - All coordinate conversion lives in `overlay-core/src/coords.rs`.
 - MCP mode writes protocol messages only to stdout. Diagnostics go to stderr.
-- Overlay windows never take focus and never receive the mouse.
+- Overlay windows never take focus and never receive the mouse, except in draw mode. Only the user can start draw mode.
+- Session `user` holds hand drawings. External commands can read it, not change it.
 - External commands cannot unpause or unhide the overlay.
 - External text is drawn with `fillText`, never as HTML.
 - Only stop processes this project started.

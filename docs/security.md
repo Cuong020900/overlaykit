@@ -7,6 +7,8 @@
 - Text is drawn on a canvas and never interpreted as HTML.
 - The overlay cannot read the screen and does not capture it.
 - When the user pauses, drawing commands fail with `paused`. No command can resume, show the overlay or change settings.
+- Draw mode, which takes the mouse and keyboard, starts only from the shortcut or tray. No command can start it.
+- Hand drawings are in session `user`. Local clients can read them but not change them, unless clearing every session is allowed.
 - Clearing every session from outside is off by default.
 
 Any program running as the same user can use the pipe or read the token. OverlayKit does not protect against malware already running in the account.

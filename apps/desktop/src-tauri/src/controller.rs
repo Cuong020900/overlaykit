@@ -43,6 +43,10 @@ enum Message {
     SetVisible(bool),
     ToggleVisible,
     ClearAll,
+    SetDrawing(bool),
+    ToggleDrawing,
+    DrawCreate(String, Value, oneshot::Sender<Result<()>>),
+    DrawUndo,
 }
 
 #[derive(Clone)]
@@ -64,6 +68,7 @@ struct Actor {
     settings: Settings,
     paused: bool,
     visible: bool,
+    drawing: bool,
     clients: usize,
     buckets: HashMap<u64, (f64, Instant)>,
     pending: Vec<Pending>,
@@ -79,6 +84,7 @@ impl Controller {
             settings,
             paused: false,
             visible: true,
+            drawing: false,
             clients: 0,
             buckets: HashMap::new(),
             pending: vec![],
@@ -147,6 +153,26 @@ impl Controller {
         self.post(Message::ClearAll);
     }
 
+    pub fn set_drawing(&self, drawing: bool) {
+        self.post(Message::SetDrawing(drawing));
+    }
+
+    pub fn toggle_drawing(&self) {
+        self.post(Message::ToggleDrawing);
+    }
+
+    pub fn draw_undo(&self) {
+        self.post(Message::DrawUndo);
+    }
+
+    pub async fn draw_create(&self, display: &str, annotation: Value) -> Result<()> {
+        let (reply, answer) = oneshot::channel();
+        self.send(Message::DrawCreate(display.into(), annotation, reply)).await;
+        answer
+            .await
+            .unwrap_or_else(|_| Err(OverlayError::new(ErrorCode::Unavailable, "the application is shutting down")))
+    }
+
     fn post(&self, message: Message) {
         let tx = self.tx.clone();
         tauri::async_runtime::spawn(async move { tx.send(message).await });
@@ -196,6 +222,7 @@ impl Actor {
                 }
             }
             Message::Topology(topology) => {
+                self.draw(false);
                 if self.scene.set_topology(topology) {
                     self.publish_all();
                 }
@@ -221,6 +248,15 @@ impl Actor {
             Message::SetVisible(visible) => self.show(visible),
             Message::ToggleVisible => self.show(!self.visible),
             Message::ClearAll => self.clear_all(),
+            Message::SetDrawing(drawing) => self.draw(drawing),
+            Message::ToggleDrawing => self.draw(!self.drawing),
+            Message::DrawCreate(display, annotation, reply) => {
+                let _ = reply.send(self.draw_create(&display, annotation));
+            }
+            Message::DrawUndo => {
+                let touched = self.scene.undo_user();
+                self.publish(&touched);
+            }
         }
     }
 
@@ -233,19 +269,49 @@ impl Actor {
     fn pause(&mut self, paused: bool) {
         self.paused = paused;
         if paused {
+            self.draw(false);
             self.clear_all();
         }
         self.refresh_tray();
     }
 
     fn show(&mut self, visible: bool) {
+        if !visible {
+            self.draw(false);
+        }
         self.visible = visible;
         overlay::set_visible(&self.app, visible);
         self.refresh_tray();
     }
 
+    fn draw(&mut self, drawing: bool) {
+        if drawing == self.drawing {
+            return;
+        }
+        if drawing && !self.visible {
+            self.show(true);
+        }
+        self.drawing = drawing;
+        overlay::set_interactive(&self.app, drawing);
+        for display in &self.scene.topology.displays {
+            let _ = self.app.emit_to(overlay::label(&display.id), "draw", drawing);
+        }
+        self.refresh_tray();
+    }
+
+    fn draw_create(&mut self, display: &str, mut annotation: Value) -> Result<()> {
+        if let Some(map) = annotation.as_object_mut() {
+            map.insert("display_id".into(), json!(display));
+        }
+        let (_, touched) = self
+            .scene
+            .create(vec![annotation], USER_SESSION, Some(0), &WriteOptions::default(), false, Instant::now())?;
+        self.publish(&touched);
+        Ok(())
+    }
+
     fn refresh_tray(&self) {
-        tray::refresh(&self.app, self.clients, self.paused, self.visible);
+        tray::refresh(&self.app, self.clients, self.paused, self.visible, self.drawing);
     }
 
     fn snapshot(&self, display: &str) -> Snapshot {
@@ -337,6 +403,16 @@ impl Actor {
                 "the user paused external drawing, only the user can resume it",
             ));
         }
+        match &command {
+            Command::Update { id, .. } | Command::Remove { id } => self.scene.reject_user_annotation(id)?,
+            Command::Batch { session_id: Some(id), .. }
+            | Command::Clear {
+                scope: ClearScope::Session(id),
+            }
+            | Command::CreateSession { session_id: Some(id), .. }
+            | Command::EndSession { session_id: id } => reject_user_session(id)?,
+            _ => {}
+        }
         Ok(match command {
             Command::GetStatus => (self.status(), None),
             Command::GetDisplays => (serde_json::to_value(&self.scene.topology).unwrap_or_default(), None),
@@ -401,6 +477,7 @@ impl Actor {
             "pid": std::process::id(),
             "paused": self.paused,
             "overlay_visible": self.visible,
+            "draw_mode": self.drawing,
             "connected_clients": self.clients,
             "active_annotations": self.scene.len(),
             "active_sessions": self.scene.session_count(),

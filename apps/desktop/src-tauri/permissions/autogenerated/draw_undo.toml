@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-draw-undo"
+description = "Enables the draw_undo command without any pre-configured scope."
+commands.allow = ["draw_undo"]
+
+[[permission]]
+identifier = "deny-draw-undo"
+description = "Denies the draw_undo command without any pre-configured scope."
+commands.deny = ["draw_undo"]

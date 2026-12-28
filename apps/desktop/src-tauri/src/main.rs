@@ -24,6 +24,26 @@ async fn rendered(window: WebviewWindow, controller: State<'_, Controller>, revi
 }
 
 #[tauri::command]
+async fn draw_create(window: WebviewWindow, controller: State<'_, Controller>, annotation: serde_json::Value) -> Result<(), String> {
+    controller
+        .draw_create(overlay::display_of(window.label()), annotation)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn draw_undo(controller: State<'_, Controller>) -> Result<(), ()> {
+    controller.draw_undo();
+    Ok(())
+}
+
+#[tauri::command]
+async fn draw_exit(controller: State<'_, Controller>) -> Result<(), ()> {
+    controller.set_drawing(false);
+    Ok(())
+}
+
+#[tauri::command]
 async fn get_settings(app: AppHandle) -> SettingsView {
     settings::view(&app)
 }
@@ -58,6 +78,9 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             rendered,
+            draw_create,
+            draw_undo,
+            draw_exit,
             get_settings,
             save_settings,
             get_token,

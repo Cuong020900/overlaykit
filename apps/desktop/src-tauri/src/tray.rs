@@ -6,6 +6,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Wry};
 struct Items {
     state: MenuItem<Wry>,
     clients: MenuItem<Wry>,
+    draw: MenuItem<Wry>,
     show: MenuItem<Wry>,
     hide: MenuItem<Wry>,
     pause: MenuItem<Wry>,
@@ -18,6 +19,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let items = Items {
         state: item("state", "Overlay: Enabled", false)?,
         clients: item("clients", "Connected clients: 0", false)?,
+        draw: item("draw", "Draw on screen", true)?,
         show: item("show", "Show annotations", false)?,
         hide: item("hide", "Hide annotations", true)?,
         pause: item("pause", "Pause external commands", true)?,
@@ -31,6 +33,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             &items.state,
             &items.clients,
             &line()?,
+            &items.draw,
             &items.show,
             &items.hide,
             &item("clear", "Clear all annotations", true)?,
@@ -44,6 +47,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let mut tray = TrayIconBuilder::with_id("main").tooltip("OverlayKit").menu(&menu).on_menu_event(|app, event| {
         let controller = app.state::<Controller>();
         match event.id().as_ref() {
+            "draw" => controller.toggle_drawing(),
             "show" => controller.set_visible(true),
             "hide" => controller.set_visible(false),
             "clear" => controller.clear_all(),
@@ -62,7 +66,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-pub fn refresh(app: &AppHandle, clients: usize, paused: bool, visible: bool) {
+pub fn refresh(app: &AppHandle, clients: usize, paused: bool, visible: bool, drawing: bool) {
     let items = app.state::<Items>();
     let state = match (paused, visible) {
         (true, _) => "Overlay: Paused",
@@ -71,6 +75,7 @@ pub fn refresh(app: &AppHandle, clients: usize, paused: bool, visible: bool) {
     };
     let _ = items.state.set_text(state);
     let _ = items.clients.set_text(format!("Connected clients: {clients}"));
+    let _ = items.draw.set_text(if drawing { "Stop drawing" } else { "Draw on screen" });
     let _ = items.show.set_enabled(!visible);
     let _ = items.hide.set_enabled(visible);
     let _ = items.pause.set_enabled(!paused);

@@ -28,6 +28,7 @@ pub struct Settings {
     pub allow_external_clear_all: bool,
     pub animations: Animations,
     pub max_fps: u32,
+    pub shortcut_draw: String,
     pub shortcut_toggle: String,
     pub shortcut_clear: String,
     pub shortcut_pause: String,
@@ -45,6 +46,7 @@ impl Default for Settings {
             allow_external_clear_all: false,
             animations: Animations::On,
             max_fps: 60,
+            shortcut_draw: "CmdOrCtrl+Alt+Shift+D".into(),
             shortcut_toggle: "CmdOrCtrl+Alt+Shift+H".into(),
             shortcut_clear: "CmdOrCtrl+Alt+Shift+C".into(),
             shortcut_pause: "CmdOrCtrl+Alt+Shift+P".into(),
@@ -130,7 +132,7 @@ fn check(s: &Settings) -> Result<(), String> {
     if !(10..=240).contains(&s.max_fps) {
         return Err("the frame rate must be between 10 and 240".into());
     }
-    for key in [&s.shortcut_toggle, &s.shortcut_clear, &s.shortcut_pause] {
+    for key in [&s.shortcut_draw, &s.shortcut_toggle, &s.shortcut_clear, &s.shortcut_pause] {
         key.parse::<Shortcut>().map_err(|e| format!("shortcut '{key}': {e}"))?;
     }
     Ok(())
@@ -170,7 +172,8 @@ pub fn register_shortcuts(app: &AppHandle) {
     let s = store.get();
     let manager = app.global_shortcut();
     let _ = manager.unregister_all();
-    let actions: [(&str, Action); 3] = [
+    let actions: [(&str, Action); 4] = [
+        (&s.shortcut_draw, Controller::toggle_drawing),
         (&s.shortcut_toggle, Controller::toggle_visible),
         (&s.shortcut_clear, Controller::clear_all),
         (&s.shortcut_pause, Controller::toggle_paused),

@@ -27,6 +27,10 @@ If the app is not running, run `overlaykit start`. If it is not installed, point
 
 If the screenshot is black or shows only the wallpaper on macOS, ask the user to allow Screen Recording for their terminal in System Settings, Privacy & Security.
 
+## When the user marked something
+
+The user can draw by hand with Ctrl/Cmd+Alt+Shift+D. If they say "this", "here" or "what I circled", call `list_annotations` with `session_id: "user"` (CLI: `overlaykit --json list --session user`), take a screenshot, and look at the area they marked. Listed coordinates are logical: divide by the display's `logical_size` and multiply by the image size. You cannot change these drawings.
+
 ## Which tool
 
 | Goal | Tool |

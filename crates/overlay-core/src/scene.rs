@@ -3,6 +3,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeSet, HashMap};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+pub const USER_SESSION: &str = "user";
 const SESSION_IDLE: Duration = Duration::from_secs(1800);
 
 struct Entry {
@@ -32,6 +33,17 @@ pub struct Scene {
 }
 
 pub type Touched = BTreeSet<String>;
+
+fn user_owned() -> OverlayError {
+    OverlayError::new(
+        ErrorCode::Forbidden,
+        "session 'user' holds what the user drew by hand, only the user can change it",
+    )
+}
+
+pub fn reject_user_session(session: &str) -> Result<()> {
+    if session == USER_SESSION { Err(user_owned()) } else { Ok(()) }
+}
 
 fn merge(target: &mut Value, patch: Value) {
     match (target, patch) {
@@ -132,6 +144,9 @@ impl Scene {
                 let mut source = parse_spec(value)?;
                 source.duration_ms = source.duration_ms.or(duration_ms);
                 source.session_id.get_or_insert_with(|| session.into());
+                if session != USER_SESSION && source.session_id.as_deref() == Some(USER_SESSION) {
+                    return Err(user_owned());
+                }
                 validate::spec(&mut source)?;
                 let resolved = resolve(&source, &self.topology)?;
                 source.display_id = resolved.display_id.clone();
@@ -241,6 +256,15 @@ impl Scene {
         (before - self.entries.len(), touched)
     }
 
+    pub fn reject_user_annotation(&self, id: &str) -> Result<()> {
+        reject_user_session(&self.entries[self.index(id)?].session)
+    }
+
+    pub fn undo_user(&mut self) -> Touched {
+        let last = self.entries.iter().rfind(|e| e.session == USER_SESSION).map(|e| e.id.clone());
+        last.map(|id| self.remove_where(|e| e.id == id).1).unwrap_or_default()
+    }
+
     pub fn remove(&mut self, id: &str) -> Result<Touched> {
         self.index(id)?;
         Ok(self.remove_where(|e| e.id == id).1)
@@ -252,7 +276,7 @@ impl Scene {
             ClearScope::Session(s) => self.remove_where(|e| e.session == *s),
             ClearScope::Display(d) => {
                 let id = self.topology.find(d)?.id.clone();
-                self.remove_where(|e| e.resolved.display_id == id)
+                self.remove_where(|e| e.resolved.display_id == id && e.session != USER_SESSION)
             }
         })
     }
@@ -303,23 +327,27 @@ impl Scene {
     }
 
     pub fn disconnect(&mut self, connection: u64) -> Touched {
-        self.end_sessions(|s| s.connection == Some(connection))
+        self.end_sessions(|_, s| s.connection == Some(connection))
     }
 
-    fn end_sessions(&mut self, f: impl Fn(&Session) -> bool) -> Touched {
-        let gone: Vec<String> = self.sessions.iter().filter(|(_, s)| f(s)).map(|(k, _)| k.clone()).collect();
+    fn end_sessions(&mut self, f: impl Fn(&str, &Session) -> bool) -> Touched {
+        let gone: Vec<String> = self.sessions.iter().filter(|(k, s)| f(k, s)).map(|(k, _)| k.clone()).collect();
         gone.iter().flat_map(|id| self.end_session(id).map(|r| r.1).unwrap_or_default()).collect()
     }
 
     pub fn expire(&mut self, now: Instant) -> Touched {
         let mut touched = self.remove_where(|e| e.expires.is_some_and(|x| x <= now)).1;
-        touched.extend(self.end_sessions(|s| s.connection.is_none() && s.last_used + SESSION_IDLE <= now));
+        touched.extend(self.end_sessions(|id, s| id != USER_SESSION && s.connection.is_none() && s.last_used + SESSION_IDLE <= now));
         touched
     }
 
     pub fn next_deadline(&self) -> Option<Instant> {
         let entries = self.entries.iter().filter_map(|e| e.expires);
-        let sessions = self.sessions.values().filter(|s| s.connection.is_none()).map(|s| s.last_used + SESSION_IDLE);
+        let sessions = self
+            .sessions
+            .iter()
+            .filter(|(id, s)| *id != USER_SESSION && s.connection.is_none())
+            .map(|(_, s)| s.last_used + SESSION_IDLE);
         entries.chain(sessions).min()
     }
 

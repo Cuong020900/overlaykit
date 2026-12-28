@@ -5,11 +5,20 @@
     <title>OverlayKit Overlay</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+      body.drawing { background: rgba(0, 0, 0, 0.01); cursor: crosshair; }
+      #bar { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; background: #172033; color: #fff; font: 13px "Segoe UI", system-ui, sans-serif; cursor: default; user-select: none; white-space: nowrap; }
+      #bar[hidden] { display: none; }
+      #bar button { padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+      #bar button[aria-pressed="true"] { background: #3b5b92; }
+      #bar .color { width: 24px; height: 24px; padding: 0; border: 3px solid #172033; border-radius: 50%; }
+      #bar .color[aria-pressed="true"] { border-color: #fff; }
+      textarea { position: fixed; width: 240px; padding: 8px 10px; border: 2px solid #3b82f6; border-radius: 8px; background: #172033; font: 500 16px/1.35 "Segoe UI", system-ui, sans-serif; resize: none; outline: 0; }
       canvas { display: block; width: 100vw; height: 100vh; }
     </style>
   </head>
   <body>
     <canvas></canvas>
+    <div id="bar" hidden></div>
     <script type="module" src="/src/overlay/main.ts"></script>
   </body>
 </html>

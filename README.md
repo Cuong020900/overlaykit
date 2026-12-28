@@ -1,6 +1,6 @@
 # OverlayKit
 
-Lets AI agents and scripts draw on top of your screen: circles, arrows, callouts, highlights, toasts and more. The overlay is transparent, clicks go through it, and it never takes focus. It works with any agent through MCP, a CLI or a local REST API.
+Lets AI agents and scripts draw on top of your screen: circles, arrows, callouts, highlights, toasts and more. The overlay is transparent, clicks go through it, and it takes focus only while you draw by hand. It works with any agent through MCP, a CLI or a local REST API.
 
 OverlayKit only draws. It does not see the screen, click or type.
 
@@ -39,6 +39,20 @@ curl -fsSL https://raw.githubusercontent.com/Cuong020900/overlaykit/main/.claude
 ```
 
 Then ask, for example, "show me on my screen where to change the Wi-Fi network".
+
+## Draw by hand
+
+Press Ctrl/Cmd+Alt+Shift+D, or choose "Draw on screen" in the tray menu, then drag on the screen.
+
+| Key | Action |
+|---|---|
+| A, R, O, F, T | Arrow, rectangle, oval, freehand, text |
+| 1 to 5 | Color |
+| Ctrl/Cmd+Z | Undo |
+| Enter, Shift+Enter | Finish text, new line |
+| Esc | Leave draw mode |
+
+While draw mode is on, the overlay takes the mouse and keyboard. Drawings stay until you clear them. Agents can read them, so you can circle something and ask "what is this?", but they cannot change them. Only clearing every session, which is off by default in Settings, lets an agent remove them.
 
 ## You stay in control
 

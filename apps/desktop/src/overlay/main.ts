@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { blend, motion } from "./animate";
+import { startPen } from "./pen";
 import { build, dim, ringAround, type Env } from "./draw";
 import type { Annotation, Frame, Item, Rect, Scene } from "./types";
 
@@ -18,6 +19,8 @@ const canvas = document.querySelector("canvas")!;
 const g = canvas.getContext("2d")!;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let scene: Scene | undefined;
+let base: Annotation[] = [];
+let preview: Annotation | undefined;
 let live = new Map<string, Live>();
 let dirty: Rect | undefined;
 let queued = false;
@@ -70,6 +73,20 @@ function apply(next: Scene, force = false) {
   live = updated;
   schedule();
 }
+
+function receive(next: Scene) {
+  base = next.annotations;
+  if (!pen.sketching()) preview = undefined;
+  apply(preview ? { ...next, annotations: [...base, preview] } : next);
+}
+
+function sketch(spec: Partial<Annotation> | undefined) {
+  if (!scene) return;
+  preview = spec && ({ id: "sketch", age_ms: 0, transition_ms: 0, version: 0, z_index: 0, duration_ms: 0, style: {}, ...spec } as Annotation);
+  apply({ ...scene, annotations: preview ? [...base, preview] : base });
+}
+
+const pen = startPen(sketch);
 
 function schedule() {
   if (queued) return;
@@ -171,6 +188,7 @@ function resize() {
 addEventListener("resize", resize);
 calm.addEventListener("change", resize);
 resize();
-await getCurrentWebviewWindow().listen<Scene>("scene", (event) => apply(event.payload));
+await getCurrentWebviewWindow().listen<Scene>("scene", (event) => receive(event.payload));
+await getCurrentWebviewWindow().listen<boolean>("draw", (event) => pen.toggle(event.payload));
 const first = await invoke<Scene | null>("snapshot");
-if (first) apply(first);
+if (first) receive(first);

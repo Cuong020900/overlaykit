@@ -16,6 +16,7 @@ const INSTRUCTIONS: &str = "OverlayKit draws annotations on the user's screen. I
 Workflow: call get_displays once, draw with a draw_* or show_* tool, then remove or clear. \
 Coordinates are relative to the top-left of the display. If you work from a screenshot, prefer coordinate_space 'normalized' with x / screenshot_width and y / screenshot_height, which is correct at any scale. \
 Annotations expire after duration_ms, 0 keeps them until the session ends. Your annotations belong to your own session and disappear when you disconnect. \
+Annotations in session 'user' were drawn by the user by hand: when the user refers to something they marked, read it with list_annotations. You cannot change them. \
 Error 'paused' means the user stopped drawing: do not retry, continue without annotations.";
 
 #[derive(Clone)]

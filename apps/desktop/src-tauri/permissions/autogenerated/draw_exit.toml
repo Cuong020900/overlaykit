@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-draw-exit"
+description = "Enables the draw_exit command without any pre-configured scope."
+commands.allow = ["draw_exit"]
+
+[[permission]]
+identifier = "deny-draw-exit"
+description = "Denies the draw_exit command without any pre-configured scope."
+commands.deny = ["draw_exit"]
