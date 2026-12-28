@@ -12,7 +12,7 @@ jobs:
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "OverlayKit $GITHUB_REF_NAME" --notes "Unsigned builds. Windows x64 is tested. macOS builds compile but have never been run on a Mac."
+        run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "OverlayKit $GITHUB_REF_NAME" --notes "Unsigned builds. Changes are in CHANGELOG.md. Draw mode is tested on Windows, not yet on macOS."
 
   package:
     needs: draft

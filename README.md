@@ -11,7 +11,7 @@ OverlayKit only draws. It does not see the screen, click or type.
 
 ## Quick start
 
-Install `OverlayKit_0.1.0_x64-setup.exe`. It is unsigned, so Windows warns. Programs are placed in `%LOCALAPPDATA%\OverlayKit`.
+Install `OverlayKit_0.2.0_x64-setup.exe`. It is unsigned, so Windows warns. Programs are placed in `%LOCALAPPDATA%\OverlayKit`.
 
 ```bash
 overlaykit start

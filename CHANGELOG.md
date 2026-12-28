@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Draw mode: draw by hand with a shortcut. Agents can read the drawings.
 

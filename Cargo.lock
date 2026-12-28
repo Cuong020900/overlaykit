@@ -2603,7 +2603,7 @@ dependencies = [
 
 [[package]]
 name = "overlay-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "overlay-core",
@@ -2618,7 +2618,7 @@ dependencies = [
 
 [[package]]
 name = "overlay-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "csscolorparser",
  "schemars 1.2.3",
@@ -2628,7 +2628,7 @@ dependencies = [
 
 [[package]]
 name = "overlay-ipc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "futures-util",
  "overlay-core",
@@ -2640,7 +2640,7 @@ dependencies = [
 
 [[package]]
 name = "overlaykit-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "block2",
